@@ -14,7 +14,7 @@ import lombok.Setter;
 @Builder
 public class UserDto {
 
-    private Integer id;
+    private Long id;
 
     private String firstName; // ✅ Fix spelling
 
@@ -34,7 +34,7 @@ public class UserDto {
     @Setter
     @Builder
     public static class RoleDto {
-        private Integer id;
+        private Long id;
         private String name;
     }
 }

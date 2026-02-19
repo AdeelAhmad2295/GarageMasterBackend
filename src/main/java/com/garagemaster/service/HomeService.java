@@ -14,7 +14,7 @@ public class HomeService implements IHomeService {
 
 //	@SuppressWarnings("unused")
 	@Override
-	public String verifyAccount(Integer id, String code) {
+	public String verifyAccount(Long id, String code) {
 		
 	User foundUser=	userRepo.findById(id).orElseThrow(()-> new ResourceNotFoundExceptionClass("Invalid User"));
 		String verifyCode= foundUser.getStatus().getVerificationCode();

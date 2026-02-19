@@ -36,7 +36,7 @@ public class UserCountroller {
 	
 	
 	@DeleteMapping("delete/{id}")
-	public ResponseEntity<?> deleteUserById(@PathVariable int id){
+	public ResponseEntity<?> deleteUserById(@PathVariable Long id){
 		return ResponseEntity.ok(userService.deleteUserById( id));
 		
 	}

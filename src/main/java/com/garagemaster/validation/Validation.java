@@ -53,11 +53,11 @@ public class Validation {
             throw new IllegalArgumentException("Roles not defined. Please assign at least one role.");
         } else {
             // ✅ Optimized role validation using Set for faster lookup
-            Set<Integer> availableRolesId = roleRepo.findAll().stream()
+            Set<Long> availableRolesId = roleRepo.findAll().stream()
                     .map(role -> role.getId())
                     .collect(Collectors.toSet());
 
-            List<Integer> invalidRoleId = user.getRoles().stream()
+            List<Long> invalidRoleId = user.getRoles().stream()
                     .filter(role -> role != null && role.getId() != null) // ✅ Prevent NullPointerException
                     .map(role -> role.getId())
                     .filter(roleId -> !availableRolesId.contains(roleId))

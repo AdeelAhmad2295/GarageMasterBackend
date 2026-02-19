@@ -62,7 +62,13 @@ public class UserService implements IUserService {
     public Boolean register(UserDto userDto) throws UnsupportedEncodingException, MessagingException {
         validation.validateUser(userDto);
 
-        User newUser = mapper.map(userDto, User.class);
+        // Create user manually to avoid mapping roles twice
+        User newUser = new User();
+        newUser.setFirstName(userDto.getFirstName());
+        newUser.setLastName(userDto.getLastName());
+        newUser.setEmail(userDto.getEmail());
+        newUser.setPassword(userDto.getPassword());
+        newUser.setMobileNo(userDto.getMobileNo());
 
         setRoles(userDto, newUser);
 
@@ -128,14 +134,14 @@ public class UserService implements IUserService {
     }
 
     @Override
-    public String deleteUserById(Integer id) {
+    public boolean deleteUserById(Long userId) {
         // Check if the user exists
-        User foundUser = userRepo.findById(id)
-            .orElseThrow(() -> new ResourceNotFoundExceptionClass("User not found with id: " + id));
+        User foundUser = userRepo.findById(userId)
+            .orElseThrow(() -> new ResourceNotFoundExceptionClass("User not found with id: " + userId));
         
-        // If user is already deleted, return a different message
+        // If user is already deleted, return false
         if (foundUser.getIsDeleted()) {
-            return "User already marked as deleted.";
+            return false;
         }
         
         // Soft delete user
@@ -143,7 +149,7 @@ public class UserService implements IUserService {
         foundUser.setEmail(null); // Optionally nullify sensitive data like email
         userRepo.save(foundUser); // Save the user back after marking it as deleted
         
-        return "User deleted successfully";
+        return true;
     }
 
 
@@ -186,15 +192,30 @@ public class UserService implements IUserService {
         return roleRepo.findAll();
     }
 
-	@Override
-	public boolean deleteUserById(Long userId) {
-		// TODO Auto-generated method stub
-		return false;
-	}
+    @Override
+    public User findByEmail(String email) {
+        return userRepo.findByEmail(email)
+            .orElseThrow(() -> new ResourceNotFoundExceptionClass("User not found with email: " + email));
+    }
 
-	@Override
-	public boolean deleteUserById(int id) {
-		// TODO Auto-generated method stub
-		return false;
-	}
+    @Override
+    public void save(User user) {
+        userRepo.save(user);
+    }
+
+    @Override
+    public void sendPasswordResetEmail(String email, String token) throws MessagingException, UnsupportedEncodingException {
+        User user = findByEmail(email);
+        String resetLink = "http://localhost:3000/reset-password?token=" + token;
+        String emailBody = "Click the link below to reset your password:\n" + resetLink;
+        
+        EmailRequest emailRequest = EmailRequest.builder()
+                .to(email)
+                .subject("Password Reset Request")
+                .message(emailBody)
+                .title("GarageMaster")
+                .build();
+        
+        emailService.sendMail(emailRequest);
+    }
 }
