@@ -15,7 +15,7 @@ public class homecontroller {
 	@Autowired
 private IHomeService homeService;
 @GetMapping("/verify")
-public ResponseEntity<?> verifyUserAccount(@RequestParam Integer userId, @RequestParam String code){
+public ResponseEntity<?> verifyUserAccount(@RequestParam Long userId, @RequestParam String code){
 	return ResponseEntity.ok(homeService.verifyAccount(userId, code));
 }
 }
